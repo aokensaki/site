@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПиццБург — Место вкуса на карте | Кафе в Кургане</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond, Playfair Display, Montserrat, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <!-- Конфигурация Tailwind под тёмную палитру референсов -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0c0c0c',
+                        charcoal: '#141414',
+                        surface: '#1a1a1a',
+                        surfaceHover: '#222222',
+                        copper: '#d97a3a',
+                        copperLight: '#e58e52',
+                        warmWhite: '#f5f2ed',
+                        warmMuted: '#a09990',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Montserrat', 'sans-serif'],
+                        display: ['Cormorant Garamond', 'Playfair Display', 'serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    boxShadow: {
+                        'copper-glow': '0 0 36px -8px rgba(217, 122, 58, 0.42)',
+                        'card-dark': '0 24px 50px -18px rgba(0, 0, 0, 0.85)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #0c0c0c;
+            color: #f5f2ed;
+            font-family: 'Inter', 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Кастомный тёмный скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0c0c0c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2b2724;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97a3a;
+        }
+
+        /* Пунктирная линия между размером/объёмом и ценой (в стиле Coffee & Wine) */
+        .price-leader {
+            background-image: radial-gradient(circle, rgba(217, 122, 58, 0.55) 1px, transparent 1.5px);
+            background-position: bottom;
+            background-size: 7px 2px;
+            background-repeat: repeat-x;
+        }
+
+        /* Плавное вращение круглой печати */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 28s linear infinite;
+        }
+
+        /* Плавное появление секций */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Тёмный фильтр для встроенной карты OpenStreetMap */
+        .map-dark-filter {
+            filter: grayscale(0.35) invert(0.92) contrast(0.92) hue-rotate(180deg);
+        }
+
+        /* Резервный градиент для изображений при ошибке загрузки */
+        .img-fallback-bg {
+            background: linear-gradient(135deg, #1f1915 0%, #141414 50%, #2a1c12 100%);
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-warmWhite antialiased selection:bg-copper/30 selection:text-warmWhite">
+
+    <!-- ==================== 1. ШАПКА САЙТА (БЕЗ КНОПКИ «ХИТЫ») ==================== -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 border-b border-white/10 bg-obsidian/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Логотип «ПИЦЦБУРГ» -->
+                <a href="#hero" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-full border border-copper/50 flex items-center justify-center bg-surface group-hover:border-copperLight transition-colors">
+                        <svg class="w-5 h-5 text-copper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 11h.01"/>
+                            <path d="M11 15h.01"/>
+                            <path d="M16 16h.01"/>
+                            <path d="m2 16 20 6-6-20A20 20 0 0 0 2 16"/>
+                            <path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <span class="block font-display text-2xl sm:text-[26px] tracking-wider text-warmWhite font-bold">ПИЦЦБУРГ</span>
+                        <span class="block text-[10px] tracking-[0.22em] uppercase text-copper mt-0.5">Место вкуса на карте</span>
+                    </div>
+                </a>
+
+                <!-- Центральная навигация (Desktop) — только рабочие секции -->
+                <nav class="hidden lg:flex items-center gap-8 text-xs font-medium tracking-[0.16em] uppercase text-warmMuted">
+                    <a href="#hero" class="nav-link text-copper transition-colors hover:text-copperLight">Главная</a>
+                    <a href="#menu" class="nav-link transition-colors hover:text-warmWhite">Меню</a>
+                    <a href="#about" class="nav-link transition-colors hover:text-warmWhite">О нас</a>
+                    <a href="#reviews" class="nav-link transition-colors hover:text-warmWhite">Отзывы</a>
+                    <a href="#contacts" class="nav-link transition-colors hover:text-warmWhite">Контакты</a>
+                </nav>
+
+                <!-- Правые элементы управления -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Поиск по меню -->
+                    <button id="open-search-btn" type="button" aria-label="Поиск по меню"
+                            class="p-2.5 rounded-full text-warmMuted hover:text-warmWhite hover:bg-white/5 transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                    </button>
+
+                    <!-- Корзина -->
+                    <button id="open-cart-btn" type="button" aria-label="Открыть корзину"
+                            class="relative p-2.5 rounded-full text-warmMuted hover:text-warmWhite hover:bg-white/5 transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                            <path d="M3 6h18"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span id="cart-badge" class="hidden absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-copper text-obsidian text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Кнопка «Забронировать» (в тонкой рамке BRIXTON) -->
+                    <button type="button" onclick="openBookingModal()"
+                            class="hidden sm:inline-flex items-center px-4 py-2.5 rounded-lg border border-white/25 hover:border-copper hover:bg-copper/10 text-xs font-medium tracking-[0.14em] uppercase text-warmWhite transition-all">
+                        Забронировать
+                    </button>
+
+                    <!-- Бургер для мобильных -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Открыть мобильное меню"
+                            class="lg:hidden p-2.5 rounded-lg border border-white/15 text-warmWhite hover:border-copper transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Мобильное меню (БЕЗ «Хиты») -->
+        <div id="mobile-drawer" class="hidden lg:hidden border-t border-white/10 bg-charcoal/95 backdrop-blur-xl">
+            <div class="px-5 py-6 space-y-3">
+                <a href="#hero" class="mobile-nav-link block py-2 text-sm uppercase tracking-widest text-copper">Главная</a>
+                <a href="#menu" class="mobile-nav-link block py-2 text-sm uppercase tracking-widest text-warmWhite hover:text-copper">Меню</a>
+                <a href="#about" class="mobile-nav-link block py-2 text-sm uppercase tracking-widest text-warmWhite hover:text-copper">О нас</a>
+                <a href="#reviews" class="mobile-nav-link block py-2 text-sm uppercase tracking-widest text-warmWhite hover:text-copper">Отзывы</a>
+                <a href="#contacts" class="mobile-nav-link block py-2 text-sm uppercase tracking-widest text-warmWhite hover:text-copper">Контакты</a>
+                <div class="pt-4 border-t border-white/10 flex flex-col gap-3">
+                    <button type="button" onclick="openBookingModal(); toggleMobileMenu(false);"
+                            class="w-full py-3 rounded-xl bg-copper hover:bg-copperLight text-obsidian font-semibold text-xs uppercase tracking-widest transition-colors">
+                        Забронировать столик
+                    </button>
+                    <a href="tel:+79091742530"
+                       class="w-full py-3 rounded-xl border border-white/20 text-center text-xs uppercase tracking-widest text-warmWhite hover:border-copper transition-colors">
+                        +7 (909) 174-25-30
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. ГЛАВНЫЙ ЭКРАН (#hero) ==================== -->
+    <section id="hero" class="relative pt-24 pb-14 lg:pt-28 lg:pb-20 overflow-hidden">
+        <!-- Тёплое свечение -->
+        <div class="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-copper/10 blur-[140px]"></div>
+        <div class="pointer-events-none absolute bottom-0 left-0 w-[360px] h-[360px] rounded-full bg-copper/5 blur-[110px]"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Архитектурная рамка в стиле BRIXTON -->
+            <div class="relative rounded-3xl border border-white/10 bg-gradient-to-br from-charcoal via-obsidian to-charcoal p-6 sm:p-10 lg:p-14 overflow-hidden">
+                <!-- Атмосферное фоновое фото -->
+                <div class="absolute inset-0 opacity-20 pointer-events-none img-fallback-bg">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80"
+                         alt="Интерьер кафе ПиццБург в Кургане"
+                         onerror="this.style.display='none'"
+                         class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/85 to-obsidian/65"></div>
+                </div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                    <!-- Левая колонка -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-3">
+                            <span class="w-8 h-[1px] bg-copper"></span>
+                            <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-copper">
+                                Кафе в центре Кургана
+                            </span>
+                        </div>
+
+                        <h1 class="font-display text-4xl sm:text-5xl xl:text-[62px] font-semibold leading-[1.06] tracking-tight text-warmWhite">
+                            Вкус, ради которого<br>
+                            хочется <span class="text-copper italic">возвращаться</span>
+                        </h1>
+
+                        <p class="text-sm sm:text-base text-warmMuted max-w-lg leading-relaxed">
+                            Крафтовые бургеры, горячая пицца, нежные крем-супы, воздушные венские вафли и ароматный кофе в самом сердце Кургана — на ул. Карла Маркса, 76.
+                        </p>
+
+                        <!-- Две рабочие кнопки -->
+                        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                            <a href="#menu"
+                               class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-copper hover:bg-copperLight text-obsidian font-semibold text-xs uppercase tracking-[0.15em] transition-all shadow-copper-glow">
+                                Перейти к меню
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                                </svg>
+                            </a>
+                            <button type="button" onclick="openBookingModal()"
+                                    class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 hover:border-copper bg-obsidian/70 hover:bg-copper/10 text-warmWhite font-medium text-xs uppercase tracking-[0.15em] transition-all">
+                                <svg class="w-4 h-4 text-copper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                                </svg>
+                                Забронировать столик
+                            </button>
+                        </div>
+
+                        <!-- 3 преимущества с иконками -->
+                        <div class="pt-6 mt-4 border-t border-white/10 grid grid-cols-3 gap-3 sm:gap-5">
+                            <div class="flex items-start gap-2.5">
+                                <div class="mt-0.5 text-copper shrink-0">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-copperLight">Свежие продукты</p>
+                                    <p class="text-[11px] text-warmMuted mt-0.5">Готовим из-под ножа</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 border-l border-white/10 pl-3 sm:pl-4">
+                                <div class="mt-0.5 text-copper shrink-0">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-copperLight">Детский уголок и Wi-Fi</p>
+                                    <p class="text-[11px] text-warmMuted mt-0.5">Уют для всей семьи</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 border-l border-white/10 pl-3 sm:pl-4">
+                                <div class="mt-0.5 text-copper shrink-0">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-copperLight">Быстрая подача</p>
+                                    <p class="text-[11px] text-warmMuted mt-0.5">Чек ~500 ₽ • 10–21</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка: круглая подача, печать и виджет из 3 мини-фото -->
+                    <div class="lg:col-span-6 flex flex-col items-center lg:items-end gap-6">
+                        <div class="relative w-full max-w-[420px]">
+                            <!-- Круглая подача фирменного блюда -->
+                            <div class="relative aspect-square rounded-full p-2.5 border border-copper/35 bg-obsidian/80 shadow-card-dark img-fallback-bg">
+                                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=85"
+                                     alt="Крафтовый бургер Папа Хулио"
+                                     onerror="this.style.display='none'"
+                                     class="w-full h-full object-cover rounded-full">
+                                <div class="absolute inset-2.5 rounded-full ring-1 ring-inset ring-white/10 pointer-events-none"></div>
+                            </div>
+
+                            <!-- Круглая печать «ПИЦЦБУРГ • КУРГАН • 4.6★» -->
+                            <div class="absolute -bottom-3 right-2 sm:right-4 w-28 h-28 rounded-full bg-obsidian/95 border border-copper/60 flex flex-col items-center justify-center text-center shadow-card-dark backdrop-blur-md">
+                                <svg class="absolute inset-1.5 w-[calc(100%-12px)] h-[calc(100%-12px)] animate-spin-slow opacity-70" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="46" fill="none" stroke="#d97a3a" stroke-width="0.9" stroke-dasharray="3 4"/>
+                                </svg>
+                                <span class="text-[8px] tracking-[0.2em] text-copper uppercase">КУРГАН</span>
+                                <span class="font-display text-sm font-bold text-warmWhite leading-tight mt-0.5">ПИЦЦ<br>БУРГ</span>
+                                <span class="text-[10px] font-semibold text-copperLight mt-0.5">4.6 ★</span>
+                            </div>
+                        </div>
+
+                        <!-- Компактный виджет из 3 мини-фото в стиле BRIXTON -->
+                        <div class="w-full max-w-[420px] rounded-2xl border border-white/15 bg-obsidian/90 backdrop-blur-md overflow-hidden shadow-card-dark">
+                            <div class="grid grid-cols-3 gap-1.5 p-2 bg-white/[0.03]">
+                                <div class="aspect-[4/3] rounded-lg overflow-hidden img-fallback-bg">
+                                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80"
+                                         alt="Пицца из печи"
+                                         onerror="this.style.display='none'"
+                                         class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+                                </div>
+                                <div class="aspect-[4/3] rounded-lg overflow-hidden img-fallback-bg">
+                                    <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=500&q=80"
+                                         alt="Венские вафли"
+                                         onerror="this.style.display='none'"
+                                         class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+                                </div>
+                                <div class="aspect-[4/3] rounded-lg overflow-hidden img-fallback-bg">
+                                    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80"
+                                         alt="Ароматный кофе"
+                                         onerror="this.style.display='none'"
+                                         class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+                                </div>
+                            </div>
+                            <div class="px-4 py-3 flex items-center justify-between gap-3 border-t border-white/10">
+                                <p class="text-xs text-warmMuted leading-snug">
+                                    Специальное предложение дня
+                                </p>
+                                <a href="#menu"
+                                   class="shrink-0 px-3.5 py-2 rounded-lg border border-white/25 hover:border-copper hover:text-copperLight text-[11px] font-medium text-warmWhite transition-colors">
+                                    Смотреть меню
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. ОСНОВНОЕ МЕНЮ / МЫ ПРЕДЛАГАЕМ (#menu) ==================== -->
+    <section id="menu" class="py-16 lg:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Заголовок -->
+            <div class="text-center max-w-2xl mx-auto mb-9 reveal">
+                <div class="inline-flex items-center gap-3 mb-3">
+                    <span class="w-6 h-[1px] bg-copper"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.26em] text-copper">Мы предлагаем</span>
+                    <span class="w-6 h-[1px] bg-copper"></span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-warmWhite">
+                    Основное <span class="text-copper italic">Меню</span>
+                </h2>
+                <p class="text-sm sm:text-base text-warmMuted mt-3">
+                    Крафтовые бургеры, пицца на тонком тесте, домашние супы, салаты, венские вафли и свежесваренный кофе.
+                </p>
+            </div>
+
+            <!-- Строка живого поиска -->
+            <div class="max-w-md mx-auto mb-7 reveal">
+                <div class="relative">
+                    <input id="menu-search-input" type="text" placeholder="Поиск по меню: Папа Хулио, Дьябло, вафли, латте..."
+                           class="w-full pl-11 pr-10 py-3 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite placeholder-warmMuted transition-colors">
+                    <svg class="w-4 h-4 text-copper absolute left-4 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <button id="clear-search-btn" type="button" aria-label="Очистить поиск"
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-warmMuted hover:text-warmWhite p-1 text-xs">✕</button>
+                </div>
+            </div>
+
+            <!-- Капсульные кнопки категорий (Coffee & Wine) -->
+            <div id="category-tabs" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10 reveal">
+                <!-- Рендерится JS -->
+            </div>
+
+            <!-- Сетка карточек (4 колонки) -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                <!-- Рендерится JS -->
+            </div>
+
+            <!-- Контейнер счётчика и кнопки «Показать всё меню» / «Свернуть меню» -->
+            <div id="menu-toggle-container" class="hidden mt-10 flex flex-col items-center gap-3">
+                <p id="menu-counter-text" class="text-xs sm:text-sm text-warmMuted tracking-wide"></p>
+                <button id="menu-toggle-btn" type="button" onclick="toggleMenuExpand()"
+                        class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl border border-copper/50 bg-surface hover:bg-copper hover:border-copper text-warmWhite hover:text-obsidian font-semibold text-xs uppercase tracking-[0.15em] transition-all duration-300 shadow-card-dark hover:shadow-copper-glow">
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. О НАС (#about) ==================== -->
+    <section id="about" class="py-16 lg:py-24 bg-charcoal/70 border-y border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Текстовая часть -->
+                <div class="lg:col-span-5 space-y-6 reveal">
+                    <div class="inline-flex items-center gap-3">
+                        <span class="w-7 h-[1px] bg-copper"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.26em] text-copper">О кафе ПиццБург</span>
+                    </div>
+
+                    <h2 class="font-display text-4xl sm:text-5xl font-semibold leading-tight text-warmWhite">
+                        Уют и Вкус в <span class="text-copper italic">Сердце Кургана</span>
+                    </h2>
+
+                    <p class="text-sm sm:text-base text-warmMuted leading-relaxed">
+                        <span class="text-warmWhite font-medium">«ПиццБург»</span> — это тёплое, живое кафе в Центральном районе Кургана на ул. Карла Маркса, 76. Здесь одинаково комфортно собраться всей семьёй с детьми, встретиться с друзьями за сочным бургером или поработать с ноутбуком за чашкой ароматного кофе.
+                    </p>
+                    <p class="text-sm text-warmMuted leading-relaxed">
+                        Для маленьких гостей оборудован уютный детский уголок, для всех посетителей работает бесплатный Wi-Fi, рядом есть бесплатная парковка, а любое блюдо и напиток мы бережно соберём с собой навынос.
+                    </p>
+
+                    <!-- 3 ключевых показателя -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+                        <div>
+                            <p class="font-display text-3xl sm:text-4xl font-bold text-copper">4.6 ★</p>
+                            <p class="text-[11px] text-warmMuted mt-1">Рейтинг в 2ГИС</p>
+                        </div>
+                        <div class="border-l border-white/10 pl-4">
+                            <p class="font-display text-3xl sm:text-4xl font-bold text-copper">89 мест</p>
+                            <p class="text-[11px] text-warmMuted mt-1">Просторный зал</p>
+                        </div>
+                        <div class="border-l border-white/10 pl-4">
+                            <p class="font-display text-3xl sm:text-4xl font-bold text-copper">500 ₽</p>
+                            <p class="text-[11px] text-warmMuted mt-1">Средний чек</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Асимметричная фото-сетка (Maison Savour + BRIXTON) -->
+                <div class="lg:col-span-7 grid grid-cols-12 gap-4 reveal">
+                    <div class="col-span-12 sm:col-span-7 rounded-2xl overflow-hidden border border-white/10 h-72 sm:h-[430px] relative group img-fallback-bg">
+                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=85"
+                             alt="Атмосфера кафе ПиццБург"
+                             onerror="this.style.display='none'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian/65 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="col-span-12 sm:col-span-5 grid grid-cols-2 sm:grid-cols-1 gap-4">
+                        <div class="rounded-2xl overflow-hidden border border-white/10 h-44 sm:h-[207px] relative group img-fallback-bg">
+                            <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=700&q=85"
+                                 alt="Свежая пицца из печи"
+                                 onerror="this.style.display='none'"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <div class="rounded-2xl overflow-hidden border border-white/10 h-44 sm:h-[207px] relative group img-fallback-bg">
+                            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=85"
+                                 alt="Кофе и уютные столики"
+                                 onerror="this.style.display='none'"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. ОТЗЫВЫ ГОСТЕЙ (#reviews) ==================== -->
+    <section id="reviews" class="py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-3 mb-2">
+                        <span class="w-7 h-[1px] bg-copper"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.26em] text-copper">Реальные отзывы из 2ГИС</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-semibold text-warmWhite">
+                        Отзывы <span class="text-copper italic">Гостей</span>
+                    </h2>
+                </div>
+
+                <!-- Блок рейтинга 4.6 ★ -->
+                <a href="https://go.2gis.com/nkZdo" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-surface border border-white/10 hover:border-copper/60 transition-all group">
+                    <div class="flex -space-x-2.5">
+                        <div class="w-9 h-9 rounded-full bg-copper/20 border-2 border-obsidian flex items-center justify-center text-xs font-bold text-copperLight">СС</div>
+                        <div class="w-9 h-9 rounded-full bg-surfaceHover border-2 border-obsidian flex items-center justify-center text-xs font-bold text-warmWhite">АЯ</div>
+                        <div class="w-9 h-9 rounded-full bg-copper/30 border-2 border-obsidian flex items-center justify-center text-xs font-bold text-warmWhite">ИФ</div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-copper text-sm">★★★★★</span>
+                            <span class="text-sm font-bold text-warmWhite">4.6 ★</span>
+                        </div>
+                        <p class="text-[11px] text-warmMuted group-hover:text-copperLight transition-colors">314 оценок, 235 отзывов в 2ГИС →</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Интерактивная карусель отзывов -->
+            <div class="relative reveal">
+                <div id="reviews-track" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Рендерится JS -->
+                </div>
+
+                <!-- Стрелки и точки пагинации -->
+                <div class="flex items-center justify-center gap-5 mt-8">
+                    <button id="prev-review-btn" type="button" aria-label="Предыдущий отзыв"
+                            class="w-10 h-10 rounded-full border border-white/15 hover:border-copper text-warmMuted hover:text-copperLight flex items-center justify-center transition-colors">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <div id="review-dots" class="flex items-center gap-2"></div>
+                    <button id="next-review-btn" type="button" aria-label="Следующий отзыв"
+                            class="w-10 h-10 rounded-full border border-white/15 hover:border-copper text-warmMuted hover:text-copperLight flex items-center justify-center transition-colors">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. МЫ ЖДЁМ ВАС! (#contacts) ==================== -->
+    <section id="contacts" class="relative py-16 lg:py-24 overflow-hidden border-t border-white/10 bg-charcoal/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Левая колонка: контакты и кнопки -->
+                <div class="lg:col-span-5 space-y-6 reveal">
+                    <div class="inline-flex items-center gap-3">
+                        <span class="w-7 h-[1px] bg-copper"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.26em] text-copper">Центральный район, Курган</span>
+                    </div>
+
+                    <h2 class="font-display text-4xl sm:text-5xl font-semibold text-warmWhite">
+                        Мы ждём <span class="text-copper italic">Вас!</span>
+                    </h2>
+
+                    <p class="text-sm sm:text-base text-warmMuted leading-relaxed">
+                        Приходите в кафе «ПиццБург» рядом с Библиотекой им. Маяковского. Просторный зал, детский уголок, бесплатная парковка и вкусная еда каждый день.
+                    </p>
+
+                    <div class="space-y-4 pt-1 text-sm">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-copper/15 border border-copper/35 flex items-center justify-center text-copper shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </span>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-warmMuted">Часы работы</p>
+                                <p class="text-warmWhite font-medium mt-0.5">Пн–Вс: 10:00 — 21:00</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-copper/15 border border-copper/35 flex items-center justify-center text-copper shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-warmMuted">Адрес</p>
+                                <p class="text-warmWhite font-medium mt-0.5">г. Курган, ул. Карла Маркса, 76 (ТЦ «Звёздный»)</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-copper/15 border border-copper/35 flex items-center justify-center text-copper shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            </span>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-warmMuted">Телефон</p>
+                                <a href="tel:+79091742530" class="text-warmWhite hover:text-copperLight font-medium mt-0.5 inline-block transition-colors">+7 (909) 174-25-30</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Круглые медные иконки соцсетей + кнопка 2ГИС -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a href="https://go.2gis.com/nkZdo" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-copper hover:bg-copperLight text-obsidian font-semibold text-xs uppercase tracking-wider transition-all shadow-copper-glow">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                            Построить маршрут в 2ГИС
+                        </a>
+                        <a href="https://vk.com/pizzburg45" target="_blank" rel="noopener noreferrer" aria-label="Группа ВКонтакте @pizzburg45"
+                           class="w-11 h-11 rounded-full bg-copper/15 border border-copper/50 hover:bg-copper text-copperLight hover:text-obsidian flex items-center justify-center text-xs font-bold transition-all">
+                            VK
+                        </a>
+                        <a href="https://go.2gis.com/nkZdo" target="_blank" rel="noopener noreferrer" aria-label="2ГИС"
+                           class="w-11 h-11 rounded-full bg-copper/15 border border-copper/50 hover:bg-copper text-copperLight hover:text-obsidian flex items-center justify-center text-xs font-bold transition-all">
+                            2G
+                        </a>
+                        <a href="tel:+79091742530" aria-label="Позвонить"
+                           class="w-11 h-11 rounded-full bg-copper/15 border border-copper/50 hover:bg-copper text-copperLight hover:text-obsidian flex items-center justify-center transition-all">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Встроенная карта OpenStreetMap (Курган, ул. Карла Маркса, 76) -->
+                <div class="lg:col-span-7 reveal">
+                    <div class="relative rounded-3xl overflow-hidden border border-copper/35 bg-surface shadow-card-dark h-[360px] sm:h-[420px]">
+                        <iframe
+                            title="Карта Кургана — Кафе ПиццБург, ул. Карла Маркса, 76"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=65.3410%2C55.4385%2C65.3570%2C55.4465&layer=mapnik&marker=55.4426%2C65.3490"
+                            class="w-full h-full border-0 map-dark-filter"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+
+                        <!-- Стильная тёмная карточка поверх карты -->
+                        <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-xs bg-obsidian/92 backdrop-blur-xl border border-white/15 rounded-2xl p-4 shadow-card-dark flex items-center justify-between gap-4">
+                            <div>
+                                <p class="font-display text-lg font-semibold text-warmWhite leading-tight">Кафе «ПиццБург»</p>
+                                <p class="text-[11px] text-copperLight mt-0.5">ул. Карла Маркса, 76 • ТЦ «Звёздный»</p>
+                            </div>
+                            <a href="https://go.2gis.com/nkZdo" target="_blank" rel="noopener noreferrer"
+                               class="shrink-0 px-3.5 py-2 rounded-xl bg-copper hover:bg-copperLight text-obsidian font-semibold text-[11px] uppercase tracking-wider transition-colors">
+                                2ГИС
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ФУТЕР (БЕЗ КНОПКИ «ХИТЫ») ==================== -->
+    <footer class="bg-obsidian border-t border-white/10 pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-white/10">
+                <div>
+                    <a href="#hero" class="font-display text-2xl font-bold tracking-wider text-warmWhite">ПИЦЦБУРГ</a>
+                    <p class="text-xs text-warmMuted mt-1">г. Курган, ул. Карла Маркса, 76 • Ежедневно 10:00 — 21:00</p>
+                </div>
+
+                <!-- Быстрые рабочие ссылки -->
+                <nav class="flex flex-wrap items-center gap-6 text-xs uppercase tracking-[0.15em] text-warmMuted">
+                    <a href="#hero" class="hover:text-copperLight transition-colors">Главная</a>
+                    <a href="#menu" class="hover:text-copperLight transition-colors">Меню</a>
+                    <a href="#about" class="hover:text-copperLight transition-colors">О нас</a>
+                    <a href="#reviews" class="hover:text-copperLight transition-colors">Отзывы</a>
+                    <a href="#contacts" class="hover:text-copperLight transition-colors">Контакты</a>
+                </nav>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-warmMuted">
+                <p>© 2026 Кафе «ПиццБург», Курган</p>
+                <div class="flex items-center gap-5">
+                    <a href="https://vk.com/pizzburg45" target="_blank" rel="noopener noreferrer" class="hover:text-warmWhite transition-colors">@pizzburg45</a>
+                    <a href="https://go.2gis.com/nkZdo" target="_blank" rel="noopener noreferrer" class="text-copper hover:text-copperLight transition-colors">Карточка в 2ГИС</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО «ЗАБРОНИРОВАТЬ СТОЛИК» ==================== -->
+    <div id="booking-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg rounded-3xl bg-charcoal border border-copper/40 p-6 sm:p-8 shadow-card-dark max-h-[92vh] overflow-y-auto">
+            <button type="button" onclick="closeBookingModal()" aria-label="Закрыть окно"
+                    class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-warmMuted hover:text-warmWhite flex items-center justify-center transition-colors">✕</button>
+
+            <div class="mb-6">
+                <span class="text-[11px] uppercase tracking-[0.24em] text-copper">ПиццБург • ул. Карла Маркса, 76</span>
+                <h3 class="font-display text-3xl font-semibold text-warmWhite mt-1">Забронировать столик</h3>
+                <p class="text-xs text-warmMuted mt-1">Заполните форму — мы подготовим столик к вашему приходу.</p>
+            </div>
+
+            <form id="booking-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="booking-name" class="block text-[11px] uppercase tracking-wider text-warmMuted mb-1.5">Ваше имя</label>
+                        <input id="booking-name" type="text" required placeholder="Алексей"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite placeholder-warmMuted/60">
+                    </div>
+                    <div>
+                        <label for="booking-phone" class="block text-[11px] uppercase tracking-wider text-warmMuted mb-1.5">Телефон</label>
+                        <input id="booking-phone" type="tel" required placeholder="+7 (909) 000-00-00"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite placeholder-warmMuted/60">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="booking-date" class="block text-[11px] uppercase tracking-wider text-warmMuted mb-1.5">Дата</label>
+                        <input id="booking-date" type="date" required
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite">
+                    </div>
+                    <div>
+                        <label for="booking-time" class="block text-[11px] uppercase tracking-wider text-warmMuted mb-1.5">Время</label>
+                        <select id="booking-time" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite">
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="13:00">13:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00" selected>18:00</option>
+                            <option value="19:00">19:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="20:30">20:30</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="booking-guests" class="block text-[11px] uppercase tracking-wider text-warmMuted mb-1.5">Гости</label>
+                        <select id="booking-guests" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite">
+                            <option value="1 гость">1 гость</option>
+                            <option value="2 гостя" selected>2 гостя</option>
+                            <option value="3–4 гостя">3–4 гостя</option>
+                            <option value="5–6 гостей">5–6 гостей</option>
+                            <option value="7+ гостей">7+ гостей</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="booking-note" class="block text-[11px] uppercase tracking-wider text-warmMuted mb-1.5">Комментарий</label>
+                    <textarea id="booking-note" rows="2" placeholder="Столик у окна, рядом с детским уголком или пожелания..."
+                              class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-copper focus:outline-none text-sm text-warmWhite placeholder-warmMuted/60 resize-none"></textarea>
+                </div>
+
+                <button type="submit"
+                        class="w-full py-3.5 rounded-xl bg-copper hover:bg-copperLight text-obsidian font-semibold text-xs uppercase tracking-[0.16em] transition-all shadow-copper-glow">
+                    Подтвердить бронь
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== БОКОВАЯ ПАНЕЛЬ КОРЗИНЫ ==================== -->
+    <div id="cart-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-md bg-charcoal border-l border-white/10 h-full flex flex-col shadow-card-dark">
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-2xl font-semibold text-warmWhite">Ваш заказ</h3>
+                    <p id="cart-count-label" class="text-xs text-warmMuted mt-0.5">0 позиций</p>
+                </div>
+                <button id="close-cart-btn" type="button" aria-label="Закрыть корзину"
+                        class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-warmMuted hover:text-warmWhite flex items-center justify-center transition-colors">✕</button>
+            </div>
+
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-3.5">
+                <!-- Список позиций -->
+            </div>
+
+            <div class="p-6 border-t border-white/10 bg-obsidian/90 space-y-4">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-warmMuted">Получение:</span>
+                    <div class="flex rounded-lg bg-surface p-1 border border-white/10 text-xs">
+                        <button type="button" onclick="setOrderMode('table')" id="mode-table" class="px-3 py-1 rounded-md bg-copper text-obsidian font-medium transition-colors">В зале</button>
+                        <button type="button" onclick="setOrderMode('pickup')" id="mode-pickup" class="px-3 py-1 rounded-md text-warmMuted hover:text-warmWhite transition-colors">Навынос</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-warmMuted">Итого</span>
+                    <span id="cart-total-price" class="text-2xl font-semibold text-copperLight">0 ₽</span>
+                </div>
+                <button id="checkout-btn" type="button" onclick="submitCartOrder()"
+                        class="w-full py-3.5 rounded-xl bg-copper hover:bg-copperLight disabled:opacity-40 disabled:cursor-not-allowed text-obsidian font-semibold text-xs uppercase tracking-[0.16em] transition-all">
+                    Оформить заказ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== УВЕДОМЛЕНИЯ (TOASTS) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // Категории меню (без «Хиты»)
+        const MENU_CATEGORIES = [
+            { id: 'all', label: 'Все блюда' },
+            { id: 'burgers', label: 'Бургеры' },
+            { id: 'pizza', label: 'Пицца' },
+            { id: 'soups_salads', label: 'Супы и салаты' },
+            { id: 'hot_snacks', label: 'Горячее и закуски' },
+            { id: 'desserts', label: 'Десерты' },
+            { id: 'coffee', label: 'Кофе и напитки' }
+        ];
+
+        // Точные позиции меню кафе «ПиццБург»
+        const MENU_ITEMS = [
+            // Бургеры
+            {
+                id: 'papa-julio',
+                category: 'burgers',
+                name: 'Бургер «Папа Хулио»',
+                desc: 'Сочная говяжья котлета, расплавленный чеддер, пикантный халапеньо, свежие томаты и фирменный соус.',
+                price: 390,
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'frau-marta',
+                category: 'burgers',
+                name: 'Бургер «Фрау Марта»',
+                desc: 'Мягкая булочка, говяжья котлета, хрустящий бекон, сливочный соус, маринованные огурчики и листья салата.',
+                price: 370,
+                image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'derzkiy-donald',
+                category: 'burgers',
+                name: 'Бургер «Дерзкий Дональд»',
+                desc: 'Фирменный бургер с сочной котлетой на гриле, пряным соусом, свежими овощами и сыром чеддер.',
+                price: 380,
+                image: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'donald-double',
+                category: 'burgers',
+                name: 'Бургер «Дональд Дабл»',
+                desc: 'Двойная говяжья котлета, двойной чеддер, карамелизированный лук и насыщенный соус барбекю.',
+                price: 490,
+                image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=700&q=80'
+            },
+
+            // Пицца (25 / 30 / 35 см)
+            {
+                id: 'pizza-diablo',
+                category: 'pizza',
+                name: 'Пицца «Дьябло»',
+                desc: 'Тонкое хрустящее тесто, пикантная пепперони, перчики халапеньо, томатный соус и тянущаяся моцарелла.',
+                sizes: [
+                    { label: '25 см', price: 420 },
+                    { label: '30 см', price: 540 },
+                    { label: '35 см', price: 680 }
+                ],
+                image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'pizza-ranch',
+                category: 'pizza',
+                name: 'Пицца «Цыплёнок Ранч»',
+                desc: 'Нежное куриное филе, ароматный бекон, сочные томаты, сыр моцарелла и чесночный соус ранч.',
+                sizes: [
+                    { label: '25 см', price: 410 },
+                    { label: '30 см', price: 520 },
+                    { label: '35 см', price: 650 }
+                ],
+                image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'pizza-pepperoni',
+                category: 'pizza',
+                name: 'Пицца «Пепперони»',
+                desc: 'Классическое сочетание томатного соуса, тягучей моцареллы и поджаристых слайсов пепперони.',
+                sizes: [
+                    { label: '25 см', price: 390 },
+                    { label: '30 см', price: 490 },
+                    { label: '35 см', price: 620 }
+                ],
+                image: 'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'pizza-4cheese',
+                category: 'pizza',
+                name: 'Пицца «Четыре сыра»',
+                desc: 'Сливочная основа и богатый квартет сыров: моцарелла, чеддер, пармезан и благородный сыр с голубой плесенью.',
+                sizes: [
+                    { label: '25 см', price: 430 },
+                    { label: '30 см', price: 550 },
+                    { label: '35 см', price: 690 }
+                ],
+                image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=700&q=80'
+            },
+
+            // Супы и салаты
+            {
+                id: 'cheese-soup',
+                category: 'soups_salads',
+                name: 'Сырный крем-суп',
+                desc: 'Нежный домашний сливочно-сырный крем-суп с хрустящими пшеничными сухариками и зеленью.',
+                price: 95,
+                image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'mushroom-soup',
+                category: 'soups_salads',
+                name: 'Грибной крем-суп',
+                desc: 'Бархатный крем-суп из свежих шампиньонов со сливками и ароматными сухариками.',
+                price: 145,
+                image: 'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'caesar-salad',
+                category: 'soups_salads',
+                name: 'Салат Цезарь',
+                desc: 'Хрустящий айсберг, сочное куриное филе, черри, пармезан, гренки и классический соус Цезарь.',
+                price: 290,
+                image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'signature-salad',
+                category: 'soups_salads',
+                name: 'Фирменный салат ПиццБург',
+                desc: 'Авторский салат от шефа с тёплым мясом гриль, свежими овощами, сыром и фирменной заправкой.',
+                price: 310,
+                image: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?auto=format&fit=crop&w=700&q=80'
+            },
+
+            // Горячее и закуски
+            {
+                id: 'salmon-broccoli',
+                category: 'hot_snacks',
+                name: 'Сёмга с брокколи',
+                desc: 'Нежное филе сёмги, обжаренное до золотистой корочки, с сочными соцветиями брокколи в сливочном соусе.',
+                price: 540,
+                image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'french-fries',
+                category: 'hot_snacks',
+                name: 'Картофель фри',
+                desc: 'Золотистый, хрустящий снаружи и мягкий внутри картофель фри с морской солью.',
+                price: 140,
+                image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'chicken-wings',
+                category: 'hot_snacks',
+                name: 'Куриные крылышки',
+                desc: 'Аппетитные куриные крылышки в пряной хрустящей корочке с соусом на выбор.',
+                price: 290,
+                image: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'nuggets',
+                category: 'hot_snacks',
+                name: 'Наггетсы',
+                desc: 'Нежные кусочки куриного филе в золотистой панировке — любимая закуска детей и взрослых.',
+                price: 190,
+                image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=700&q=80'
+            },
+
+            // Десерты
+            {
+                id: 'viennese-waffles',
+                category: 'desserts',
+                name: 'Венские вафли',
+                desc: 'Тёплые воздушные вафли с нежной корочкой, шариком пломбира и сладким топпингом на выбор.',
+                price: 220,
+                image: 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'brownie-icecream',
+                category: 'desserts',
+                name: 'Брауни с мороженым',
+                desc: 'Насыщенный тёплый шоколадный брауни с шариком прохладного сливочного мороженого.',
+                price: 240,
+                image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=700&q=80'
+            },
+
+            // Кофе и напитки (200 / 300 / 400 мл)
+            {
+                id: 'americano',
+                category: 'coffee',
+                name: 'Американо',
+                desc: 'Бодрящий классический кофе из свежеобжаренных зёрен с чистым насыщенным ароматом.',
+                sizes: [
+                    { label: '200 мл', price: 130 },
+                    { label: '300 мл', price: 160 },
+                    { label: '400 мл', price: 190 }
+                ],
+                image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'cappuccino',
+                category: 'coffee',
+                name: 'Капучино',
+                desc: 'Гармоничный эспрессо с плотной и бархатной молочной пенкой.',
+                sizes: [
+                    { label: '200 мл', price: 160 },
+                    { label: '300 мл', price: 190 },
+                    { label: '400 мл', price: 230 }
+                ],
+                image: 'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'latte',
+                category: 'coffee',
+                name: 'Латте',
+                desc: 'Мягкий сливочно-кофейный напиток с нежным молочным вкусом.',
+                sizes: [
+                    { label: '200 мл', price: 170 },
+                    { label: '300 мл', price: 200 },
+                    { label: '400 мл', price: 240 }
+                ],
+                image: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'mulled-wine',
+                category: 'coffee',
+                name: 'Глинтвейн безалкогольный',
+                desc: 'Согревающий пряный напиток на виноградном соке с апельсином, корицей и гвоздикой.',
+                sizes: [
+                    { label: '200 мл', price: 190 },
+                    { label: '300 мл', price: 240 },
+                    { label: '400 мл', price: 280 }
+                ],
+                image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=700&q=80'
+            }
+        ];
+
+        // Реальные отзывы гостей из 2ГИС
+        const REVIEWS = [
+            {
+                name: 'Сергей Семёнов',
+                role: 'Отзыв из 2ГИС',
+                initials: 'СС',
+                text: 'Лучшее кафе в Кургане по соотношению цена, скорость подачи и вкус! Бургер «Папа Хулио» просто топ, а венские вафли — настоящая визитная карточка, буквально тают во рту.'
+            },
+            {
+                name: 'Анастасия Якимушкина',
+                role: 'Семейный визит • 2ГИС',
+                initials: 'АЯ',
+                text: 'Приходили всей семьёй с тремя детьми. Персонал принял как родных — искренне, тепло и с огромным вниманием к каждому ребёнку. Отличный детский уголок, теперь только к вам!'
+            },
+            {
+                name: 'Игорь Федосеев',
+                role: 'Постоянный гость • 2ГИС',
+                initials: 'ИФ',
+                text: 'Твёрдая пятёрка! Пробовал крафтовый бургер «Папа Хулио» — очень сочно и вкусно, а сырный крем-суп за 95 ₽ просто как домашний. Приятные цены и уютная атмосфера.'
+            },
+            {
+                name: 'Полина Короткова',
+                role: 'Отзыв из 2ГИС',
+                initials: 'ПК',
+                text: 'Очень комфортное и стильное место в центре города. Приветливый персонал, быстрый Wi-Fi, вкусно и спокойно — идеально и для обеда, и чтобы посидеть с ноутбуком.'
+            },
+            {
+                name: 'Дмитрий Евсеенков',
+                role: 'Отзыв из 2ГИС',
+                initials: 'ДЕ',
+                text: 'Фирменный салат «ПиццБург» просто бомба! Быстрая подача, большие порции и всегда свежие продукты. Рекомендую заглянуть всем, кто гуляет в центре Кургана.'
+            }
+        ];
+
+        // Состояние приложения
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let selectedSizes = {};
+        let cart = [];
+        let orderMode = 'table';
+        let reviewIndex = 0;
+        let isMenuExpanded = false;
+        let lastIsMobile = window.innerWidth < 768;
+
+        /**
+         * Возвращает лимит отображаемых блюд: 5 для смартфонов (< 768px), 12 (3×4) для ПК (>= 768px)
+         */
+        function getMenuLimit() {
+            return window.innerWidth < 768 ? 5 : 12;
+        }
+
+        /**
+         * Инициализация страницы
+         */
+        function initApp() {
+            const dateInput = document.getElementById('booking-date');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+                dateInput.min = today;
+            }
+
+            renderCategoryTabs();
+            renderMenuGrid();
+            renderReviews();
+            updateCartUI();
+            setupEventListeners();
+            setupScrollReveal();
+        }
+
+        /**
+         * Рендер капсульных вкладок категорий
+         */
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = MENU_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id && !searchQuery.trim();
+                return `
+                    <button type="button" onclick="selectCategory('${cat.id}')"
+                            class="px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all border ${
+                                isActive
+                                    ? 'bg-copper text-obsidian border-copper shadow-copper-glow font-semibold'
+                                    : 'bg-surface text-warmMuted border-copper/35 hover:border-copperLight hover:text-warmWhite'
+                            }">
+                        ${cat.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            searchQuery = '';
+            isMenuExpanded = false;
+            const searchInput = document.getElementById('menu-search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchInput) searchInput.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderCategoryTabs();
+            renderMenuGrid();
+        }
+
+        /**
+         * Переключение «Показать всё меню» / «Свернуть меню»
+         */
+        function toggleMenuExpand() {
+            isMenuExpanded = !isMenuExpanded;
+            renderMenuGrid();
+            if (!isMenuExpanded) {
+                document.getElementById('menu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function selectItemSize(itemId, sizeIdx) {
+            selectedSizes[itemId] = sizeIdx;
+            renderMenuGrid();
+        }
+
+        /**
+         * Рендер карточек меню (4 колонки, выбор размера/объёма с пунктиром, адаптивный лимит 5 / 12)
+         */
+        function renderMenuGrid() {
+            const grid = document.getElementById('menu-grid');
+            const toggleContainer = document.getElementById('menu-toggle-container');
+            const counterText = document.getElementById('menu-counter-text');
+            const toggleBtn = document.getElementById('menu-toggle-btn');
+
+            let filtered = MENU_ITEMS;
+
+            if (searchQuery.trim()) {
+                const q = searchQuery.trim().toLowerCase();
+                filtered = MENU_ITEMS.filter(item =>
+                    item.name.toLowerCase().includes(q) ||
+                    item.desc.toLowerCase().includes(q)
+                );
+            } else if (activeCategory !== 'all') {
+                filtered = MENU_ITEMS.filter(item => item.category === activeCategory);
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 rounded-2xl bg-surface border border-white/10">
+                        <p class="text-warmWhite font-medium">По запросу «${escapeHtml(searchQuery)}» ничего не найдено</p>
+                        <button type="button" onclick="selectCategory('all')" class="mt-4 px-5 py-2.5 rounded-xl bg-copper text-obsidian text-xs font-semibold uppercase tracking-wider">Показать все блюда</button>
+                    </div>
+                `;
+                if (toggleContainer) toggleContainer.classList.add('hidden');
+                return;
+            }
+
+            const limit = getMenuLimit();
+            const hasMoreThanLimit = filtered.length > limit;
+            const visibleItems = (hasMoreThanLimit && !isMenuExpanded) ? filtered.slice(0, limit) : filtered;
+            const hiddenCount = filtered.length - visibleItems.length;
+
+            // Управление контейнером «Показать всё меню» / «Свернуть меню»
+            if (toggleContainer && counterText && toggleBtn) {
+                if (hasMoreThanLimit) {
+                    toggleContainer.classList.remove('hidden');
+                    if (isMenuExpanded) {
+                        counterText.textContent = `Показаны все ${filtered.length} блюд`;
+                        toggleBtn.innerHTML = `
+                            <span>Свернуть меню</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m18 15-6-6-6 6"/>
+                            </svg>
+                        `;
+                    } else {
+                        counterText.textContent = `Показано ${visibleItems.length} из ${filtered.length} блюд`;
+                        toggleBtn.innerHTML = `
+                            <span>Показать всё меню (+${hiddenCount})</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        `;
+                    }
+                } else {
+                    toggleContainer.classList.add('hidden');
+                }
+            }
+
+            grid.innerHTML = visibleItems.map(item => {
+                const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+                const activeIdx = selectedSizes[item.id] ?? 0;
+                const currentPrice = hasSizes ? item.sizes[activeIdx].price : item.price;
+
+                const sizesHtml = hasSizes ? `
+                    <div class="mt-3 pt-3 border-t border-white/10 space-y-1.5">
+                        ${item.sizes.map((s, idx) => `
+                            <button type="button" onclick="selectItemSize('${item.id}', ${idx})"
+                                    class="w-full flex items-baseline gap-2 text-xs px-2 py-1 rounded-lg transition-colors ${
+                                        idx === activeIdx
+                                            ? 'bg-copper/15 text-warmWhite'
+                                            : 'text-warmMuted hover:text-warmWhite hover:bg-white/5'
+                                    }">
+                                <span class="${idx === activeIdx ? 'text-copperLight font-semibold' : ''}">${s.label}</span>
+                                <span class="flex-1 price-leader h-2"></span>
+                                <span class="font-semibold ${idx === activeIdx ? 'text-copperLight' : ''}">${s.price} ₽</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : '';
+
+                return `
+                    <article class="group rounded-2xl bg-surface border border-white/10 hover:border-copper/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 shadow-card-dark">
+                        <div class="relative aspect-[4/3] overflow-hidden img-fallback-bg">
+                            <img src="${item.image}"
+                                 alt="${item.name}"
+                                 loading="lazy"
+                                 onerror="this.style.display='none'"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent opacity-75"></div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col">
+                            <h3 class="text-base font-semibold text-copperLight group-hover:text-copper transition-colors leading-snug">
+                                ${item.name}
+                            </h3>
+                            <p class="text-xs text-warmMuted mt-1.5 leading-relaxed flex-1">
+                                ${item.desc}
+                            </p>
+
+                            ${sizesHtml}
+
+                            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                                <span class="text-xl font-semibold text-warmWhite">${currentPrice} ₽</span>
+                                <button type="button" onclick="addToCart('${item.id}')" aria-label="Добавить ${item.name} в корзину"
+                                        class="w-10 h-10 rounded-full border border-white/20 bg-obsidian/80 hover:bg-copper hover:border-copper text-warmWhite hover:text-obsidian flex items-center justify-center text-lg font-medium transition-all active:scale-95">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Логика корзины
+         */
+        function addToCart(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+
+            const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+            const sizeIdx = selectedSizes[item.id] ?? 0;
+            const sizeLabel = hasSizes ? item.sizes[sizeIdx].label : '';
+            const price = hasSizes ? item.sizes[sizeIdx].price : item.price;
+            const key = `${item.id}_${sizeLabel}`;
+
+            const existing = cart.find(c => c.key === key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key,
+                    id: item.id,
+                    name: item.name,
+                    sizeLabel,
+                    price,
+                    qty: 1,
+                    image: item.image
+                });
+            }
+
+            updateCartUI();
+            showToast(`«${item.name}»${sizeLabel ? ` (${sizeLabel})` : ''} добавлено в корзину`);
+        }
+
+        function updateCartQty(key, delta) {
+            const item = cart.find(c => c.key === key);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(c => c.key !== key);
+            }
+            updateCartUI();
+        }
+
+        function setOrderMode(mode) {
+            orderMode = mode;
+            const tableBtn = document.getElementById('mode-table');
+            const pickupBtn = document.getElementById('mode-pickup');
+            if (mode === 'table') {
+                tableBtn.className = 'px-3 py-1 rounded-md bg-copper text-obsidian font-medium transition-colors';
+                pickupBtn.className = 'px-3 py-1 rounded-md text-warmMuted hover:text-warmWhite transition-colors';
+            } else {
+                pickupBtn.className = 'px-3 py-1 rounded-md bg-copper text-obsidian font-medium transition-colors';
+                tableBtn.className = 'px-3 py-1 rounded-md text-warmMuted hover:text-warmWhite transition-colors';
+            }
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+            const badge = document.getElementById('cart-badge');
+            badge.textContent = totalQty;
+            badge.classList.toggle('hidden', totalQty === 0);
+
+            document.getElementById('cart-count-label').textContent = `${totalQty} ${declension(totalQty, ['позиция', 'позиции', 'позиций'])}`;
+            document.getElementById('cart-total-price').textContent = `${totalPrice.toLocaleString('ru-RU')} ₽`;
+            document.getElementById('checkout-btn').disabled = totalQty === 0;
+
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-surface border border-white/10 flex items-center justify-center text-warmMuted mb-4">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-medium text-warmWhite">Корзина пуста</p>
+                        <p class="text-xs text-warmMuted mt-1 max-w-[230px]">Выберите бургеры, пиццу, венские вафли или кофе из меню.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-surface border border-white/10">
+                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 img-fallback-bg">
+                        <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-medium text-warmWhite truncate">${item.name}</h4>
+                        <p class="text-[11px] text-warmMuted">${item.sizeLabel || 'Стандарт'}</p>
+                        <p class="text-sm font-semibold text-copperLight mt-1">${(item.price * item.qty).toLocaleString('ru-RU')} ₽</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-obsidian rounded-xl border border-white/10 p-1">
+                        <button type="button" onclick="updateCartQty('${item.key}', -1)" class="w-7 h-7 rounded-lg hover:bg-white/10 text-warmWhite text-sm">−</button>
+                        <span class="w-5 text-center text-xs font-semibold">${item.qty}</span>
+                        <button type="button" onclick="updateCartQty('${item.key}', 1)" class="w-7 h-7 rounded-lg hover:bg-white/10 text-warmWhite text-sm">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function submitCartOrder() {
+            if (cart.length === 0) return;
+            const orderNum = Math.floor(100 + Math.random() * 900);
+            const modeText = orderMode === 'pickup' ? 'навынос (ул. К. Маркса, 76)' : 'в зале кафе';
+            cart = [];
+            updateCartUI();
+            toggleCart(false);
+            showToast(`Заказ #${orderNum} (${modeText}) оформлен! Ждём вас в «ПиццБург».`);
+        }
+
+        /**
+         * Карусель отзывов (по 3 карточки на десктопе, с цикличной прокруткой)
+         */
+        function renderReviews() {
+            const visible = [];
+            for (let i = 0; i < 3; i++) {
+                visible.push(REVIEWS[(reviewIndex + i) % REVIEWS.length]);
+            }
+
+            const track = document.getElementById('reviews-track');
+            track.innerHTML = visible.map((rev, idx) => `
+                <div class="rounded-2xl p-6 sm:p-7 flex flex-col justify-between border transition-all duration-300 ${
+                    idx === 1
+                        ? 'bg-surface border-copper/50 shadow-card-dark md:-translate-y-1.5'
+                        : 'bg-surface/70 border-white/10 hover:border-copper/35'
+                }">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-full bg-copper/15 border border-copper/45 flex items-center justify-center text-xs font-bold text-copperLight">
+                                    ${rev.initials}
+                                </div>
+                                <div class="text-copper text-sm tracking-widest">★★★★★</div>
+                            </div>
+                            <span class="font-display text-4xl leading-none text-copper/80 select-none">”</span>
+                        </div>
+                        <p class="text-sm text-warmWhite/90 leading-relaxed">${rev.text}</p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-copper/25">
+                        <p class="text-sm font-semibold text-copperLight">${rev.name}</p>
+                        <p class="text-[11px] text-warmMuted mt-0.5">${rev.role}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            const dots = document.getElementById('review-dots');
+            dots.innerHTML = REVIEWS.map((_, i) => `
+                <button type="button" onclick="goToReview(${i})" aria-label="Отзыв ${i + 1}"
+                        class="h-2 rounded-full transition-all ${i === reviewIndex ? 'w-7 bg-copper' : 'w-2 bg-white/20 hover:bg-white/40'}"></button>
+            `).join('');
+        }
+
+        function goToReview(idx) {
+            reviewIndex = (idx + REVIEWS.length) % REVIEWS.length;
+            renderReviews();
+        }
+
+        /**
+         * Модальные окна и мобильное меню
+         */
+        function openBookingModal() {
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function toggleCart(forceState) {
+            const overlay = document.getElementById('cart-overlay');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : overlay.classList.contains('hidden');
+            overlay.classList.toggle('hidden', !shouldOpen);
+            document.body.style.overflow = shouldOpen ? 'hidden' : '';
+        }
+
+        function toggleMobileMenu(forceState) {
+            const drawer = document.getElementById('mobile-drawer');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !shouldOpen);
+        }
+
+        /**
+         * Уведомления (Toast)
+         */
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-charcoal/95 border border-copper/55 text-warmWhite text-xs sm:text-sm shadow-card-dark backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-copper shrink-0"></span>
+                <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function declension(n, forms) {
+            const mod10 = n % 10;
+            const mod100 = n % 100;
+            if (mod10 === 1 && mod100 !== 11) return forms[0];
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1];
+            return forms[2];
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /**
+         * Обработчики событий
+         */
+        function setupEventListeners() {
+            document.getElementById('open-cart-btn').addEventListener('click', () => toggleCart(true));
+            document.getElementById('close-cart-btn').addEventListener('click', () => toggleCart(false));
+            document.getElementById('cart-overlay').addEventListener('click', (e) => {
+                if (e.target.id === 'cart-overlay') toggleCart(false);
+            });
+
+            document.getElementById('booking-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'booking-modal') closeBookingModal();
+            });
+
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileMenu());
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => toggleMobileMenu(false));
+            });
+
+            // Поиск по меню из шапки и живая фильтрация
+            const searchInput = document.getElementById('menu-search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+
+            document.getElementById('open-search-btn').addEventListener('click', () => {
+                document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => searchInput.focus(), 450);
+            });
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                isMenuExpanded = false;
+                clearBtn.classList.toggle('hidden', !searchQuery.trim());
+                renderCategoryTabs();
+                renderMenuGrid();
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchQuery = '';
+                isMenuExpanded = false;
+                searchInput.value = '';
+                clearBtn.classList.add('hidden');
+                renderCategoryTabs();
+                renderMenuGrid();
+            });
+
+            // Пересчёт лимита (5 / 12) при изменении ширины окна между < 768px и >= 768px
+            window.addEventListener('resize', () => {
+                const isMobileNow = window.innerWidth < 768;
+                if (isMobileNow !== lastIsMobile) {
+                    lastIsMobile = isMobileNow;
+                    if (!isMenuExpanded) {
+                        renderMenuGrid();
+                    }
+                }
+            });
+
+            // Карусель отзывов
+            document.getElementById('prev-review-btn').addEventListener('click', () => goToReview(reviewIndex - 1));
+            document.getElementById('next-review-btn').addEventListener('click', () => goToReview(reviewIndex + 1));
+
+            // Отправка бронирования
+            document.getElementById('booking-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('booking-name').value.trim();
+                const time = document.getElementById('booking-time').value;
+                const guests = document.getElementById('booking-guests').value;
+                closeBookingModal();
+                e.target.reset();
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('booking-date').value = today;
+                showToast(`${name}, столик (${guests}) на ${time} в «ПиццБург» забронирован!`);
+            });
+
+            // Закрытие по Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeBookingModal();
+                    toggleCart(false);
+                    toggleMobileMenu(false);
+                }
+            });
+        }
+
+        function setupScrollReveal() {
+            const items = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                items.forEach(el => observer.observe(el));
+            } else {
+                items.forEach(el => el.classList.add('visible'));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
